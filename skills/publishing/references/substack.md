@@ -249,3 +249,15 @@ MEASURED 2026-11-12 on draft 224638560. Three References items (`https://docs.ag
 **The editor's node names are camelCase and the stored JSON's are snake_case.** In the live document the list is `bulletList` (and `horizontalRule`); `ss.audit()` reads the saved draft, where the same node is `bullet_list`. A join loop matching `bullet_list` against the live doc found nothing and reported no error.
 
 **`ss.audit().last` is the first text of the last block**, so after a list is rejoined it reads the list's first item. Read the item order from the stored draft before calling it truncated.
+
+## The publication can look signed out while substack.com is signed in
+
+MEASURED 2026-11-29 in a browser signed in to `substack.com` (the home feed showed the account, and its menu linked `https://xbill9.substack.com/publish/home?utm_source=menu`):
+
+- `GET https://substack.com/api/v1/user/self` from the home page answered **403 `Not authorized`**. It is no sign-in check; read the page instead.
+- Navigating straight to `https://xbill9.substack.com/publish/post?type=newsletter` redirected to `substack.com/sign-in?...&error=This page is private`, which reads as a wrong account.
+- Navigating to the dashboard link from the home page's menu opened `Dashboard - xbill's Substack` on the publication's own domain. After that, `/publish/post?type=newsletter` created draft `227097542` and the rest of this file's route ran unchanged.
+
+So when the editor URL lands on sign-in, open `substack.com/home` and follow its Dashboard link once before concluding the session is gone.
+
+`ss.publish({email: true, ...})` ended in `Inspected target navigated or closed`, as recorded above; `ss.published(<id>)` then returned `email_sent_at` 0.2 s after `post_date`.

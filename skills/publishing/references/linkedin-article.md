@@ -359,3 +359,9 @@ same site. The Slack and Google Chat posts do not carry it.
 MEASURED 2026-11-20 on the zombie-sweep-gcp article, visible tab, five table images. `paste()`'s image loop ran while `/article/new/` was still becoming `/article/edit/<id>/`: image 0 returned `no image appeared; its marker is left in place` and images 1 to 4 arrived. Pasting image 0 alone at its marker again, after the URL had changed, gave it a `urn` within the 30 s wait. Because `paste()` writes alts in document order, the missing image had shifted every alt by one; re-running the alt pass after the retry put all five back in source order, and the reload audit read `problems: []`. Retry a missed image at its marker, then rewrite the alts, before reloading.
 
 On the same run, `(0, eval)(js)` from `window.name` threw `EvalError` (no `unsafe-eval`) on the first load of `/article/new/`, as recorded above; the needed functions were inlined into the evaluated script instead.
+
+## The paste outlives the tool call
+
+MEASURED 2026-11-29 on a four-image article in a visible tab. `await lia.paste()` ran past the browser tool's 45-second limit and returned `Runtime.evaluate timed out`, while the paste went on in the page: the draft became `/article/edit/<id>/`, the body and title were in, and three of the four images had `urn`s. The fourth was the first-image miss above, retried at its marker. So after a timeout, read the editor (URL, `innerText` length, `[[lia-image-N]]` markers left) before anything else, and never paste again on top of it. The audit after a reload read `problems: []`.
+
+`(0, eval)` of the helper carried in `window.name` worked on `/article/new/` and threw `EvalError` on the reloaded `/article/edit/<id>/`. The audit was run as inline code, the same as the earlier record.
