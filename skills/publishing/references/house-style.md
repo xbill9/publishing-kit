@@ -150,9 +150,14 @@ article.**
 - **Do not use the two-bar `--no-text` cover unless the article compares two
   quantities.** Without `--flow` it draws a comparison, and a cover that
   asserts something the article does not say is worse than a plain one.
-- **Draw in code and check it.** Pillow, at 2x then downsampled, both sizes
-  (1376x578 dev.to, 1200x675 Builder Center), named by a hash of the bytes.
-  Open both renders and judge them at feed-card size before using them.
+- **Draw in code, or generate with the nb21 plugin, and check it.** Code:
+  Pillow, at 2x then downsampled. Generated: the nb21 plugin's `generate_image`
+  (Nano Banana 2.1, 1K) at `aspect_ratio="16:9"`, with "no text, no letters, no
+  numbers" in the prompt and `thinking_level="minimal"`; reshape an existing
+  image with `edit_local_image` rather than letterboxing it. Either way, crop to
+  both sizes (1376x578 dev.to, 1200x675 Builder Center) and name them by a hash
+  of the bytes. Open both and judge them at feed-card size; a generated image
+  can still carry stray lettering.
 - Text and stat tiles (`--headline`, `--tile`) only when the author asks for
   them on that article.
 

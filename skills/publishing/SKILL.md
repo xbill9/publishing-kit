@@ -432,7 +432,10 @@ it used to force text back on at every size. The two-bar image is still what
 **Which cover to draw is the author's choice, not the kit's.** The house style
 sets the default (`references/house-style.md` → "Covers"); for this author it is
 a textless picture drawn for each article's own subject, with the `--flow`
-fan-out kept for articles whose subject is a fan-out.
+fan-out kept for articles whose subject is a fan-out. Illustrations come from
+the nb21 plugin (`mcp__plugin_nb21_nb21__generate_image`, Nano Banana 2.1 at
+1K, `aspect_ratio="16:9"`) or from Pillow code; crop the result to each
+destination's size rather than padding it.
 
 **`make-cover.py` and `make-linkedin.py` both need Pillow**, and nothing warns you
 until a run dies on `ModuleNotFoundError: No module named 'PIL'` -- `check-article.py`
