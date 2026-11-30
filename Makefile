@@ -9,7 +9,7 @@ SCRIPTS    := $(SKILL_DIR)/scripts
 DOGFOOD    := articles/publishing-kit-skill/devto-publishing-kit.md
 DIST_DIR   := dist
 
-.PHONY: all help deps lint test check validate live pinned manifest footprint install skill-install skill-package clean
+.PHONY: all help deps lint test check validate live pinned manifest footprint sync install skill-install skill-package clean
 
 all: help
 
@@ -28,6 +28,8 @@ help:
 	@echo "  make pinned        - preflight --live --pinned: resolve at HEAD's sha"
 	@echo "  make manifest      - fail if root plugin.json differs from .claude-plugin/plugin.json"
 	@echo "  make footprint     - print the skill's line counts and token cost"
+	@echo "  make sync          - pull main, refresh the ~/dotclaude skill copy and the"
+	@echo "                       plugin, then diff every installed copy against the repo"
 	@echo "  make install       - reinstall the $(SKILL_NAME)@publishing-kit plugin from the"
 	@echo "                       working tree (no version bump needed)"
 	@echo "  make skill-install - copy $(SKILL_DIR) to ~/.claude/skills/$(SKILL_NAME)"
@@ -93,6 +95,26 @@ install: validate
 	claude plugin marketplace update publishing-kit
 	-claude plugin uninstall --keep-data --scope user $(SKILL_NAME)@publishing-kit
 	claude plugin install --scope user $(SKILL_NAME)@publishing-kit
+
+# Updates the kit to latest everywhere it is installed: the repo (fast-forward
+# only, so local commits are never merged over), the copy committed in
+# ~/dotclaude that `dotclaude sync` links into ~/.claude/skills, and the plugin
+# snapshot. Ends by diffing each copy against the repo, so a stale one fails here.
+DOTCLAUDE := $(HOME)/dotclaude
+PLUGIN_CACHE = $(HOME)/.claude/plugins/cache/publishing-kit/$(SKILL_NAME)/$(shell python3 -c 'import json; print(json.load(open(".claude-plugin/plugin.json"))["version"])')
+
+sync:
+	git pull --ff-only
+	@if [ -d $(DOTCLAUDE)/skills/$(SKILL_NAME) ]; then \
+		rsync -a --delete --exclude=__pycache__ $(SKILL_DIR)/ $(DOTCLAUDE)/skills/$(SKILL_NAME)/ \
+		&& $(DOTCLAUDE)/dotclaude sync; \
+	else echo "no $(DOTCLAUDE)/skills/$(SKILL_NAME); skipped the dotclaude copy"; fi
+	$(MAKE) install
+	@rc=0; for d in $(DOTCLAUDE)/skills/$(SKILL_NAME) $(PLUGIN_CACHE)/skills/$(SKILL_NAME); do \
+		[ -d $$d ] || continue; \
+		diff -rq -x __pycache__ $(SKILL_DIR) $$d && echo "current: $$d" || rc=1; \
+	done; exit $$rc
+	@echo "kit at $$(git rev-parse --short HEAD); start a new session to load it"
 
 skill-install:
 	mkdir -p $(HOME)/.claude/skills
