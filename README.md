@@ -39,7 +39,13 @@ Or copy `skills/publishing/` into your workspace at `.agents/skills/publishing/`
 
 ### Claude Code
 
-The existing Claude plugin remains supported:
+The existing Claude plugin remains supported. One step, on Claude Code 2.1.275 or later:
+
+```
+/plugin install publishing --marketplace xbill9/publishing-kit
+```
+
+On earlier versions, add the marketplace first:
 
 ```
 /plugin marketplace add xbill9/publishing-kit
