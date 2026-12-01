@@ -1,6 +1,6 @@
 ---
 name: publishing
-description: Trigger when writing up or publishing a technical article to AWS Builder Center, dev.to, Medium, Substack, or LinkedIn — including "write this up", "make an article", "builder center", "dev.to post", "medium version", "substack post", "linkedin post", "linkedin article", "announce the article", "cover image", or turning a benchmark or deployment into a paper. Also covers the optional announcements and records afterwards: "slack post", "google chat post", "advocu activity". Covers the five destination formats and their incompatibilities, the table/code-to-image generator, mandatory cover images, the LinkedIn draft whose links must resolve, and a pre-flight check that fails the build.
+description: Trigger when writing up or publishing a technical article to AWS Builder Center, dev.to, Medium, Substack, or LinkedIn — including "write this up", "make an article", "builder center", "dev.to post", "medium version", "substack post", "linkedin post", "linkedin article", "announce the article", "cover image", or turning a benchmark or deployment into a paper. Also covers the optional announcements and records afterwards: "slack post", "google chat post", "advocu activity", "google cloud ambassador article", "discuss.google.dev". Covers the five destination formats and their incompatibilities, the table/code-to-image generator, mandatory cover images, the LinkedIn draft whose links must resolve, and a pre-flight check that fails the build.
 metadata:
   short-description: Publish technical articles without silent format failures
 ---
@@ -112,6 +112,7 @@ look first. So, before touching a destination's editor:
 | Medium | — | `references/browser-publishing.md` → "Medium" and `references/medium.md` |
 | Substack | `scripts/browser/substack-editor.js` (`window.ss`) | `references/substack.md` |
 | Kaggle benchmark page | `scripts/browser/kaggle-benchmark.js` (`window.kg`) | `references/kaggle.md` |
+| Google Cloud Ambassador Articles (discuss.google.dev) | — (Discourse's own composer service) | `references/google-cloud-ambassador.md` → "Filing the topic" |
 
 **On Medium, do not open the publish dialog on a draft.** Its topic field is
 inside that dialog, so "set the topics" and "publish the story" are one journey,
@@ -1198,6 +1199,24 @@ because it looks sourced.
 
 The form has **Save as draft**, so an activity parks like everything else here.
 Field list and the two other activity types are in `references/advocu.md`.
+
+## Optional: Google Cloud Ambassador Articles (discuss.google.dev)
+
+**Optional, Ambassadors only, and a separate article.** The program turns down an
+article already posted anywhere else on the Google forums, its reviewers expect a
+Google Doc draft and a teammate's review first, and its formatting follows Google's
+style, not `house-style.md`: sentence-case headings, the serial comma, no emoji,
+"article" never "blog", and links only to free resources or official Google
+documentation.
+
+The forum is Discourse. The category (id 253) is invisible until the program adds
+the account to the `cloud_ambassadors` group, needs one of eight program tags, and
+holds every new topic for moderators. An edit after approval is rescanned, so the
+text has to be final when it is submitted. MEASURED 2026-12-01: the topic was
+filed by opening Discourse's composer service with the committed markdown, which
+the queue (`/posts/<user>/pending.json`) returned byte for byte. Scripts get no
+API key at trust level 1. Access steps, the tag list, the Doc-editing traps and the
+endpoints are in `references/google-cloud-ambassador.md`.
 
 ## Optional: recording the result in a tracking sheet
 
