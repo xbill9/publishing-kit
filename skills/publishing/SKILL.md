@@ -1204,7 +1204,8 @@ Field list and the two other activity types are in `references/advocu.md`.
 
 **Optional, Ambassadors only, and a separate article.** The program turns down an
 article already posted anywhere else on the Google forums, its reviewers expect a
-Google Doc draft and a teammate's review first, and its formatting follows Google's
+Google Doc draft and a teammate's review first, shared with `ambassador@google.com`
+before posting (required since 2026-12-02), and its formatting follows Google's
 style, not `house-style.md`: sentence-case headings, the serial comma, no emoji,
 "article" never "blog", and links only to free resources or official Google
 documentation.
