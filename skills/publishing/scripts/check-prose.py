@@ -23,13 +23,19 @@ SEVERITY is FAIL or WARN. Regexes are case-insensitive and run over prose only:
 front matter title and description, headings, paragraphs, list items and table
 cells. Fenced and indented code, inline `code` and URLs are removed first, so
 command output that happens to print "probes" or "p50" is never flagged.
+
+A saved Google Slides read (presentations.get JSON) is checked the same way:
+slidestext.py turns it into markdown first, and each hit names its slide.
 """
 
 import argparse
 import bisect
+import json
 import pathlib
 import re
 import sys
+
+import slidestext
 
 from bodytext import fence_kinds
 
@@ -126,14 +132,19 @@ def main():
 
     rules = load_rules(pathlib.Path(a.style))
     article = pathlib.Path(a.article)
+    source, starts = article.read_text(), None
+    if article.suffix == ".json" and slidestext.is_presentation(source):
+        source, starts = slidestext.to_markdown(json.loads(source))
     fails = warns = 0
-    for text, spans in paragraphs(article.read_text()):
+    for text, spans in paragraphs(source):
         for sev, cat, rx, advice in rules:
             for m in rx.finditer(text):
                 hit = m.group(0).strip()
                 n = bisect.bisect_right([s for s, _ in spans], m.start())
                 n = spans[max(n - 1, 0)][1]
-                print(f"  {sev:<5} {cat:<10} line {n}: {hit!r}  -> {advice}")
+                where = (f"slide {bisect.bisect_right(starts, n)}" if starts
+                         else f"line {n}")
+                print(f"  {sev:<5} {cat:<10} {where}: {hit!r}  -> {advice}")
                 if sev == "FAIL":
                     fails += 1
                 else:

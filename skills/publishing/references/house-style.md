@@ -53,6 +53,16 @@ local Polaris catalog", "check", "supported", "bigger than the run-to-run noise"
 "on the same machine", "median", "hands out a storage credential". Tool output in
 code blocks stays verbatim.
 
+**6. Slides have their own habits, and they read as machine-written.** MEASURED
+2026-12-04 on a 21-slide talk deck the author called "too AI", which this check
+had passed with 0 fail: a period after every headline ("Agents to Production."),
+questions answered by a fragment ("Does it still work after a prompt change?
+Evals."), an aphorism pair ("A demo answers once. Production answers every
+time."), and cute labels ("The Messy Middle", "A2UI rides in A2A DataParts").
+Write slides the way the articles are written: Title Case headings with no
+period, often a question ("What Is Being Ported?"), and plain sentences under
+them. `check-prose.py deck.json` lints a saved Google Slides read.
+
 **5. Pull the voice from the author's published work first.** dev.to:
 `https://dev.to/api/articles?username=xbill`, then `body_markdown` per id. The
 current house format is `####` headings, `---` between sections, one line per
@@ -91,6 +101,10 @@ FAIL | jargon | \bloopback\b | on the same machine
 FAIL | jargon | \bstatic bearer\b|\bambient (ADC|credentials)\b | the gcloud token / the machine's Google login
 FAIL | jargon | \bvend(s|ed|ing)?\b | hands out a storage credential
 WARN | jargon | \bharness\b|\bfixture\b|\binterleav(e|ed|ing)\b|\bfloor\b | a reader outside the repo may not know it
+FAIL | slide | ^#+\s.*[a-z0-9)]\.$ | no period after a headline or heading
+FAIL | slide | \?\s+[\w./+-]+:?(\s+[\w./+-]+:?){0,5}\.(\s|$) | a question answered by a fragment: write the answer as a sentence, or a heading and a sentence
+FAIL | slide | \b(\w{4,})\b[^.!?]{0,25}\b(once|never|rarely)\s*[.!]\s+[^.!?]{0,40}\b\1\b[^.!?]{0,25}\b(every time|always|forever)\s*[.!] | aphorism pair: state what the thing does
+FAIL | filler | \bmessy middle\b|\brides (in|on|inside|along)\b | say literally what it is or does
 ```
 
 ## Openers

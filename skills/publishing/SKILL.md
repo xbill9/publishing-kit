@@ -1242,6 +1242,13 @@ like "honest" and "actually", and internal jargon — and `check-prose.py`, run 
 `preflight.py`, fails the build on every one of them. Fixing them after the draft
 is the pattern that kept repeating; write them out of the first draft.
 
+**Talk decks get the same check.** Save a Google Slides read (text runs with
+`fontSize` and `fontFamily`) as JSON and run `check-prose.py deck.json`; each hit
+names its slide. The slide rules (no period after a headline, no question
+answered by a fragment, no aphorism pairs) are in the same `prose-lint` block.
+MEASURED 2026-12-04: a deck the author called "too AI" had passed with 0 fail
+because its text never reached the check.
+
 Voice, section order, opener and closing formulas live in
 `references/house-style.md`. Swap that one file to retarget this skill to a
 different author or publication; nothing else here depends on it.

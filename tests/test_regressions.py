@@ -364,6 +364,75 @@ class Prose(unittest.TestCase):
         self.assertEqual(len(prose.paragraphs("- one\n- two\n")), 2)
 
 
+def _slide(*boxes):
+    """A presentations.get slide: each box is (lines, font size or None, family or None)."""
+    els = []
+    for lines, pt, fam in boxes:
+        style = {}
+        if pt:
+            style["fontSize"] = {"magnitude": pt, "unit": "PT"}
+        if fam:
+            style["fontFamily"] = fam
+        els.append({"shape": {"text": {"textElements": [
+            {"textRun": {"content": line + "\n", "style": style}} for line in lines]}}})
+    return {"pageElements": els}
+
+
+# The deck the author called "too AI", MEASURED 2026-12-04: check-prose passed it.
+OLD_DECK = {"slides": [
+    _slide((["Agents to", "Production."], 67, "Google Sans")),
+    _slide((["The Messy Middle."], 47, "Google Sans"),
+           (["A demo answers once. Production answers every time.",
+             "Does it still work after a prompt change?  Evals.",
+             "What does the user see?  A2UI: the agent sends the UI."], 14, "Google Sans Text")),
+    _slide((["Agent-Built UI."], 47, "Google Sans"),
+           (["A2UI rides in A2A DataParts (application/a2ui+json)."], 14, "Google Sans Text")),
+]}
+NEW_DECK = {"slides": [
+    _slide((["Agents to", "Production"], 67, "Google Sans")),
+    _slide((["After the Demo"], 47, "Google Sans"),
+           (["Evals for each agent, to check a prompt or model change.",
+             "What does a run cost? About 4 cents per course, measured on one run."],
+            14, "Google Sans Text")),
+    _slide((["A2UI Over A2A"], 47, "Google Sans"),
+           (["Each course is two A2UI messages, sent as A2A DataParts."], 14, "Google Sans Text"),
+           # code inherits its font from a placeholder: no family in the read
+           (["make demo   # agents on 8001-8004", "x = f(", "    1,", ")",
+             "Does it work?  Yes."], None, None)),
+]}
+
+
+class Slides(unittest.TestCase):
+    def check(self, deck):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "deck.json"
+            p.write_text(json.dumps({"content": deck}))
+            return run("check-prose", p)
+
+    def test_old_deck_fails_every_slide_rule(self):
+        r = self.check(OLD_DECK)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        for hit in ("Production.", "?  Evals.", "?  A2UI: the agent sends the UI.",
+                    "answers once. Production answers every time.", "Messy Middle", "rides in"):
+            self.assertIn(hit, r.stdout)
+        self.assertIn("slide 3:", r.stdout)
+
+    def test_control_rewritten_deck_passes(self):
+        r = self.check(NEW_DECK)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_headline_lines_join_and_code_is_fenced(self):
+        import slidestext
+        md, starts = slidestext.to_markdown(NEW_DECK)
+        self.assertIn("#### Agents to Production\n", md)
+        self.assertIn("```\nmake demo", md)
+        self.assertEqual(len(starts), 3)
+
+    def test_a_plain_markdown_json_is_not_a_deck(self):
+        import slidestext
+        self.assertFalse(slidestext.is_presentation('{"title": "x"}'))
+
+
 class Links(unittest.TestCase):
     def test_any_branch_maps_to_disk(self):
         d = pathlib.Path("/r/art")
