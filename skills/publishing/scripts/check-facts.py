@@ -53,6 +53,25 @@ numbers that disagree at the paper's own precision are disputed (39.5% is right
 in "39.5% [31.5, 48.1]"; 48.1 is not). A disputed claim the article states on
 purpose, with its caveat, is acknowledged by a row under `## DISPUTED` in the
 ledger that contains the claim literally.
+
+A sixth state, added 2026-12-09: VERSION. Every number above traced, and the
+article still mixed two library releases: eight steps measured on google-genai
+3.7.0 and a ninth on 3.8.0, each tracing to its own evidence file, so the run was
+green and the article would have shipped inconsistent results. Tracing asks
+whether a number is in SOME file; it never asked which release produced that file.
+
+So the ledger may declare the versions the article reports, under `## ENV`:
+
+    ## ENV
+    - google-genai 3.8.0
+    - google-adk 2.16.0, 2.6.3   (2.6.3 only in the source comparison)
+
+and then (1) a claim passes only if at least one evidence file it traces to states
+every declared package, each at an allowed version (a file with an `env: none`
+line, such as a documentation fetch, is exempt); (2) the article itself may not state a declared package at any
+other version, fenced code included, since pasted output asserts a version too.
+With no `## ENV`, the run still fails when the evidence behind the article's claims
+records two versions of one `name==x.y.z` / hyphenated package.
 """
 
 import argparse
@@ -298,6 +317,64 @@ def load_ledger(path, heading="LOG"):
     return rows
 
 
+VER = r"\d+(?:\.\d+){1,3}(?:(?:rc|a|b|\.dev|\.post)\d+)?"
+ENV_NONE = re.compile(r"\benv:\s*none\b", re.I)
+# Inference with no `## ENV`: `name==ver`, or a hyphenated distribution name
+# followed by a full x.y.z. Measured 2026-12-09: x.y alone read "report_digit
+# 0.35" -- a latency -- as a package version.
+PINNED = re.compile(r"(?<![\w.-])(?:([A-Za-z][\w.-]*)==(\d+(?:\.\d+){1,3})"
+                    r"|([A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)+)\s+v?(\d+\.\d+\.\d+))(?!\w|\.\d)")
+
+
+def _norm(name):
+    return name.lower().replace("_", "-")
+
+
+def load_env(path):
+    """`## ENV` rows of the ledger: `- name 1.2.3[, 0.9.0]` -> {name: {versions}}."""
+    env = {}
+    if not path or not path.exists():
+        return env
+    section = False
+    for ln in path.read_text().splitlines():
+        if ln.startswith("## "):
+            section = re.match(r"##\s+ENV\b", ln) is not None
+            continue
+        m = re.match(rf"\s*[-*|]\s*([A-Za-z][\w.-]*)\s*(?:==|\s)\s*((?:v?{VER}\s*,?\s*)+)", ln) if section else None
+        if m:
+            env.setdefault(_norm(m.group(1)), set()).update(re.findall(VER, m.group(2)))
+    return env
+
+
+def versions_of(text, names):
+    """{name: {versions}} for each declared name the text states with a version."""
+    found = {}
+    for name in names:
+        alt = "[-_]".join(re.escape(part) for part in re.split(r"[-_]", name))
+        for v in re.findall(rf"(?<![\w.-]){alt}(?:==|\s+v?|\s*\(v?)({VER})(?!\w|\.\d)", text, re.I):
+            found.setdefault(name, set()).add(v)
+    return found
+
+
+def stamp(raw, env):
+    """'none' for an env-free file; 'ok' if it states EVERY declared package, each
+    at an allowed version; otherwise what is wrong with it.
+
+    Every package, not any: measured 2026-12-09, a file stating only google-adk
+    2.16.0 -- unchanged between the two runs -- vouched for results taken on the
+    other google-genai release."""
+    if ENV_NONE.search(raw):
+        return "none"
+    seen = versions_of(raw, env)
+    bad = [f"{n} {v}" for n, vs in sorted(seen.items()) for v in sorted(vs - env[n])]
+    if bad:
+        return "records " + ", ".join(bad)
+    missing = sorted(set(env) - set(seen))
+    if missing:
+        return "no version for " + ", ".join(missing)
+    return "ok"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("article")
@@ -351,6 +428,7 @@ def main():
         return 1
     log_rows = load_ledger(ledger)
     noted_rows = load_ledger(ledger, "DISPUTED")
+    env = load_env(ledger)
 
     missing = [e for e in a.evidence if not pathlib.Path(e).exists()]
     blobs = load_evidence(a.evidence)
@@ -387,7 +465,15 @@ def main():
 
     disputes = [(rec, f.name) for f, _, _, ds in blobs for rec in ds]
 
-    unverified, cited, disputed, noted = [], [], [], []
+    unverified, cited, disputed, noted, versioned = [], [], [], [], []
+    used = set()
+    article_bad = []
+    if env:
+        for name, vs in sorted(versions_of(text, env).items()):
+            article_bad += [f"{name} {v}" for v in sorted(vs - env[name])]
+        for nv in article_bad:
+            print(f"  VERSION article states {nv}; the ledger's ## ENV allows "
+                  f"{', '.join(sorted(env[nv.split()[0]]))}")
     for c, kind in sorted(claims.items()):
         nums = numbers(c)
         # A verdict outranks a match: the paper's wrong number is in the audit
@@ -405,13 +491,20 @@ def main():
                 disputed.append((kind, c))
             continue
         n = key(nums) if kind not in LITERAL_ONLY and len("".join(nums)) >= 3 else None
-        hit = None
-        for f, raw, stream, _ in blobs:
-            if c in raw or (n and n in stream):
-                hit = f.name
-                break
-        if hit:
-            print(f"  ok    {kind:12s} {c:28s} <- {hit}")
+        hits = [(f, raw) for f, raw, stream, _ in blobs if c in raw or (n and n in stream)]
+        if hits and env:
+            stamps = [(f, stamp(raw, env)) for f, raw in hits]
+            good = next((f for f, st in stamps if st in ("ok", "none")), None)
+            if good:
+                print(f"  ok    {kind:12s} {c:28s} <- {good.name}")
+            else:
+                why = "; ".join(f"{f.name}: {st}" for f, st in stamps[:4])
+                print(f"  VERSION {kind:10s} {c:28s} <- only {why}")
+                versioned.append((kind, c))
+            continue
+        if hits:
+            used.update(f for f, _ in hits[:1])
+            print(f"  ok    {kind:12s} {c:28s} <- {hits[0][0].name}")
             continue
         # Literal match only: the digit-normalised one would let a row's own
         # date stand in for the claim it is supposed to be citing.
@@ -423,10 +516,30 @@ def main():
             print(f"  TRACE {kind:12s} {c:28s} <- nothing")
             unverified.append((kind, c))
 
-    traced = len(claims) - len(unverified) - len(cited) - len(disputed) - len(noted)
+    mixed = []
+    if not env:
+        seen = {}
+        for f, raw, _, _ in blobs:
+            if f not in used:
+                continue
+            for m in PINNED.finditer(raw):
+                name, v = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+                seen.setdefault(_norm(name), {}).setdefault(v, f.name)
+        mixed = [(n, vs) for n, vs in sorted(seen.items()) if len(vs) > 1]
+        for name, vs in mixed:
+            print(f"  VERSION evidence behind the claims records {name} "
+                  + " and ".join(f"{v} ({fn})" for v, fn in sorted(vs.items())))
+
+    traced = (len(claims) - len(unverified) - len(cited) - len(disputed) - len(noted)
+              - len(versioned))
     print(f"\n{traced} traced, {len(cited)} cited from the log, {len(unverified)} untraced"
           + (f", {len(disputed)} disputed" if disputed or disputes else "")
-          + (f", {len(noted)} disputed with a caveat" if noted else ""))
+          + (f", {len(noted)} disputed with a caveat" if noted else "")
+          + (f", {len(versioned)} from another release" if versioned else ""))
+    if versioned or article_bad or mixed:
+        print("\nThe article mixes library releases. Re-measure every claim on the "
+              "versions under `## ENV` in the ledger (declare them there if there is "
+              "no ENV yet), and stamp each evidence file with the versions it ran on.")
     if cited:
         print("\nA log citation is a claim about provenance, not a measurement. It "
               "says the number was taken on that date and deliberately not re-run, "
@@ -440,7 +553,8 @@ def main():
               "different one, or could not check it. State the recomputed value, or "
               "keep the paper's with its caveat and add a row containing the claim "
               "under `## DISPUTED` in the ledger.")
-    return 1 if (unverified or disputed) and not a.warn_only else 0
+    failed = unverified or disputed or versioned or article_bad or mixed
+    return 1 if failed and not a.warn_only else 0
 
 
 if __name__ == "__main__":

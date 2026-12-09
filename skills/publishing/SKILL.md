@@ -359,6 +359,30 @@ number with a word unit (`95px`) must carry that unit in the record's `statement
 when it has one; and an HTML page's `<style>` is not read. The same five outputs
 now raise 12 flags, every one a real dispute.
 
+**A sixth state: VERSION. A number that traces can still come from the wrong
+release.** MEASURED 2026-12-09: an article measured eight steps on google-genai
+3.7.0 and a ninth on 3.8.0. Every number traced to its own evidence file, the
+pre-flight passed, and the research-kit audit recomputed every run, so it would
+have shipped mixed results. Tracing asks whether a number is in *some* file; it
+never asked which release produced that file. Declare the versions the article
+reports under `## ENV` in the ledger:
+
+```
+## ENV
+- google-genai 3.8.0
+- google-adk 2.16.0, 2.6.3
+```
+
+Then a claim passes only if an evidence file it traces to states **every**
+declared package at an allowed version (stating only one is not enough: a file
+naming `google-adk 2.16.0`, unchanged between the two runs, vouched for results
+from the other google-genai), and the article may not state a declared package
+at any other version, fenced code included. A file with an `env: none` line (a
+documentation fetch) is exempt. With no `## ENV`, the run still fails when the
+evidence behind the claims records two versions of one `name==x.y.z` or
+hyphenated package. Stamp every run's output with the versions it ran on, at the
+moment it runs; a stamp added afterwards is a claim, not a record.
+
 Two other things a script cannot do, so do them by hand:
 
 - **Check vendor and identity claims**, not just numbers. Archiving the EC2

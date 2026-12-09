@@ -858,5 +858,73 @@ class LinkedInRepo(unittest.TestCase):
         self.assertNotIn("someone/thing", post)
 
 
+class VersionMix(unittest.TestCase):
+    """2026-12-09: an article measured on google-genai 3.7.0 for eight steps and
+    3.8.0 for a ninth traced every number and passed. Each case keeps its control."""
+
+    def check(self, article, files, ledger=None):
+        with tempfile.TemporaryDirectory() as t:
+            d = pathlib.Path(t)
+            (d / "a.md").write_text(article)
+            (d / "ev").mkdir()
+            for name, body in files.items():
+                (d / "ev" / name).write_text(body)
+            if ledger:
+                (d / "CLAIMS.md").write_text(ledger)
+            return run("check-facts", d / "a.md", "--evidence", d / "ev")
+
+    ART = "The patched run took 0.66 s; stock took 1.25 s.\n"
+    ENV = "## ENV\n- google-genai 3.8.0\n- google-adk 2.16.0\n"
+
+    def test_evidence_from_two_releases_fails_without_env(self):
+        r = self.check(self.ART, {"a.txt": "# google-genai==3.7.0\n0.66 s",
+                                  "b.txt": "# google-genai==3.8.0\n1.25 s"})
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("google-genai 3.7.0", r.stdout)
+        # Control: one release behind both numbers.
+        r = self.check(self.ART, {"a.txt": "# google-genai==3.8.0\n0.66 s",
+                                  "b.txt": "# google-genai==3.8.0\n1.25 s"})
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_latency_after_an_identifier_is_not_a_version(self):
+        r = self.check(self.ART, {"a.txt": "scan -> report_digit 0.35\n0.66 s",
+                                  "b.txt": "scan -> report_digit 0.61\n1.25 s"})
+        self.assertNotIn("VERSION", r.stdout)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_claim_from_another_release_fails_under_env(self):
+        both = "google-adk 2.16.0, google-genai {}\n0.66 s 1.25 s"
+        r = self.check(self.ART, {"a.txt": both.format("3.7.0")}, self.ENV)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("records google-genai 3.7.0", r.stdout)
+        r = self.check(self.ART, {"a.txt": both.format("3.8.0")}, self.ENV)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_file_naming_one_package_vouches_for_nothing(self):
+        r = self.check(self.ART, {"a.txt": "google-adk 2.16.0\n0.66 s 1.25 s"}, self.ENV)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("no version for google-genai", r.stdout)
+        # Control: a file that declares itself environment-free.
+        r = self.check(self.ART, {"a.txt": "# env: none (a docs fetch)\n0.66 s 1.25 s"}, self.ENV)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_article_stating_another_release_fails(self):
+        ok = {"a.txt": "google-adk 2.16.0, google-genai 3.8.0\n0.66 s 1.25 s"}
+        r = self.check(self.ART + "It pulls in google-genai 3.7.0.\n", ok, self.ENV)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("article states google-genai 3.7.0", r.stdout)
+        r = self.check(self.ART + "It pulls in google-genai 3.8.0.\n", ok, self.ENV)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_env_allows_a_declared_comparison(self):
+        ok = {"a.txt": "google-adk 2.16.0, google-genai 3.8.0\n0.66 s 1.25 s",
+              "cmp.txt": "google-adk 2.6.3 against google-adk 2.16.0, google-genai 3.8.0"}
+        art = self.ART + "google-adk 2.6.3 is compared here.\n"
+        r = self.check(art, ok, "## ENV\n- google-genai 3.8.0\n- google-adk 2.16.0, 2.6.3\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        r = self.check(art, ok, self.ENV)
+        self.assertEqual(r.returncode, 1, r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
