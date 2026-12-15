@@ -550,7 +550,7 @@ def convert(src: Path, outdir: Path, img_base: str = "", cover: Path | None = No
     # dev.to's liquid embed tag ({% embed <url> %}) means nothing outside dev.to;
     # pandoc passes it through as literal text around a link. Keep the URL as a
     # paragraph of its own, which is what Medium and Substack turn into a link.
-    md = re.sub(r"^\{%\s*embed\s+(\S+)\s*%\}\s*$", r"\1", md, flags=re.M)
+    md = re.sub(r"^\{%[ \t]*embed[ \t]+(\S+)[ \t]*%\}[ \t]*$", r"\1", md, flags=re.M)
     tmp = outdir / f"{slug}.tmp.md"
     tmp.write_text(md)
 
