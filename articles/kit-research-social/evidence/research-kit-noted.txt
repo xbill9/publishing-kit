@@ -1,0 +1,25 @@
+# check-facts on a copy of the worked example, with a ## DISPUTED section added to its ledger
+# captured 2026-12-29T22:54Z; the copy is research-kit examples/publishing-kit-article/paper plus its two audit files
+# section appended to paper/CLAIMS.md:
+
+    ## DISPUTED — kept on purpose, with the audit's caveat
+
+    | Claim | Why it stays |
+    | --- | --- |
+    | 0 of 4 | the Medium paste count, carried from the 2026-08-30 log; the audit could not check it |
+    | 4 of 4 | the same log entry |
+    | 320px | the feed-card width set in make-cover.py; the audit could not confirm dev.to shows it |
+
+$ check-facts.py paper/devto-publishing-kit.md --evidence paper/evidence eq_verified_numbers.json stat_audit.json
+devto-publishing-kit.md: 7 claim(s) against 15 evidence file(s), 15 dated log row(s)
+
+  NOTED count        0 of 4                       <- NOT CHECKABLE in eq_verified_numbers.json, caveat in CLAIMS.md
+  ok    dimensions   1376x768                     <- devto-cover-crop.txt
+  ok    ratio        2.381:1                      <- devto-cover-crop.txt
+  NOTED pixels       320px                        <- NOT CHECKABLE in eq_verified_numbers.json, caveat in CLAIMS.md
+  NOTED count        4 of 4                       <- NOT CHECKABLE in eq_verified_numbers.json, caveat in CLAIMS.md
+  ok    count        47 of 62                     <- devto-hardwrap.txt
+  ok    pixels       95px                         <- devto-cover-crop.txt
+
+4 traced, 0 cited from the log, 0 untraced, 0 disputed, 3 disputed with a caveat
+exit status: 0

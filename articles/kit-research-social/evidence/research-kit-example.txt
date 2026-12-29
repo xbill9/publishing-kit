@@ -1,0 +1,11 @@
+# Excerpt of research-kit examples/publishing-kit-article at claude-research-skills d81edad, read 2026-12-29T22:56Z
+# Plain text on purpose: the JSON audit records themselves are not part of this evidence set.
+
+$ grep -m1 "each skill was run on" README.md
+each skill was run on 2026-11-16
+
+$ math-sandbox/eq_verified_numbers.json: verdict_counts, and record E3 (id, verdict, reason)
+verdict_counts: VERIFIED 15, MISMATCH 6, NOT CHECKABLE 5
+id: E3_medium_data_uri_0_of_4
+verdict: NOT CHECKABLE
+reason: No archived artifact: CLAIMS.md lists it as LOG from 2026-08-30. This article's own Medium builds carry 2 data-URI and 2 URL images, so the 4 images belong to an earlier article.

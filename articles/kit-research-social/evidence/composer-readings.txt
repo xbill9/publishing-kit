@@ -1,0 +1,58 @@
+# Bluesky and X composer readings, 2026-12-29
+# Browser automation in a signed-in Chrome, one tab, read with in-page JavaScript.
+# Nothing was posted: each composer was read and the tab closed.
+# The JSON below is the tool output as returned, trimmed to the fields quoted.
+# The post text was the same on both sites:
+#   "Streamline Publishing with a Claude Code Skill" + two newlines +
+#   https://builder.aws.com/content/3IhAZMOLRPqp4a5USEUtdq6s2d2/streamline-publishing-with-a-claude-code-skill
+
+## Bluesky: opened https://bsky.app/intent/compose?text=<the text, URL-encoded>
+
+{
+  "editor": "Streamline Publishing with a Claude Code Skill\n\nhttps://builder.aws.com/content/3IhAZMOLRPqp4a5USEUtdq6s2d2/streamline-publishing-with-a-claude-code-skill",
+  "signInButtons": []
+}
+
+Read inside the composer dialog:
+
+{
+  "textChars": 154,
+  "graphemes": 154,
+  "urlLen": 106,
+  "dialogNums": ["221"],
+  "linkCard": [
+    "https://cdn.bsky.app/img/avatar_thumbnail/plain/did:plc:6epf",
+    "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX"
+  ]
+}
+
+graphemes is Intl.Segmenter over the composer text. 221 is the counter: 300 - 221 = 79
+counted, so the 106-character URL counted 79 - (154 - 106) = 31. The second image
+is the link card's thumbnail, a JPEG built from the page.
+
+## X: opened https://x.com/intent/post?text=<the same text, URL-encoded>
+
+{
+  "editor": "Streamline Publishing with a Claude Code Skill\n\n\nhttps://builder.aws.com/content/3IhAZMOLRPqp4a5USEUtdq6s2d2/streamline-publishing-with-a-claude-code-skill ",
+  "login": [],
+  "postBtn": true
+}
+
+{
+  "bars": [{"max": "100", "now": "25", "tid": "countdown-circle"}],
+  "circles": [{"r": "10", "sda": "62.83185307179586", "sdo": "46.67509085333407"}],
+  "card": []
+}
+
+$ python3 -c 'f=1-46.67509085333407/62.83185307179586; print(f"fill {f:.5f} -> {f*280:.2f} of 280")'
+fill 0.25714 -> 72.00 of 280
+
+The editor text ends in a space after the URL. 46 + 2 + 23 + 1 = 72.
+
+$ make-short.py x_length() on the same text
+72
+$ make-short.py graphemes() on the same text
+154
+
+$ python3 -c 'print(round((1-46.67509085333407/62.83185307179586)*280), "of 280")'
+72 of 280

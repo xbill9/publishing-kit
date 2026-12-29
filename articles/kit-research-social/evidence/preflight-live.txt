@@ -1,0 +1,175 @@
+# preflight --live on the publishing kit's own article
+# captured 2026-12-29T22:52Z on this machine, publishing-kit 9d8bf77 (0.41.0), claude-research-skills d81edad
+# command: preflight.py articles/publishing-kit-skill/devto-publishing-kit.md --live
+
+article:   /home/xbill/publishing-kit/articles/publishing-kit-skill/devto-publishing-kit.md
+repo-root: /home/xbill/publishing-kit
+evidence:  /home/xbill/publishing-kit/articles/publishing-kit-skill/evidence
+
+==============================================================
+check-facts.py — every number traces to an artifact
+==============================================================
+devto-publishing-kit.md: 9 claim(s) against 16 evidence file(s), 15 dated log row(s)
+
+  NOTED count        0 of 4                       <- NOT CHECKABLE in eq_verified_numbers.json, caveat in CLAIMS.md
+  ok    dimensions   1027x578                     <- linkedin-article-paste.txt
+  ok    dimensions   1376x578                     <- devto-cover-crop.txt
+  ok    dimensions   1376x768                     <- devto-cover-crop.txt
+  ok    ratio        2.381:1                      <- devto-cover-crop.txt
+  NOTED pixels       320px                        <- NOT CHECKABLE in eq_verified_numbers.json, caveat in CLAIMS.md
+  NOTED count        4 of 4                       <- NOT CHECKABLE in eq_verified_numbers.json, caveat in CLAIMS.md
+  ok    count        47 of 62                     <- devto-hardwrap.txt
+  ok    pixels       95px                         <- devto-cover-crop.txt
+
+6 traced, 0 cited from the log, 0 untraced, 0 disputed, 3 disputed with a caveat
+
+==============================================================
+check-prose.py — banned phrasing, from references/house-style.md
+==============================================================
+  WARN  contrast   line 82: 'rather than'  -> usually a foil; check it is needed
+  WARN  contrast   line 110: 'rather than'  -> usually a foil; check it is needed
+
+devto-publishing-kit.md: 33 rule(s), 0 fail, 2 warn
+
+==============================================================
+check-article.py — cover, crop, committed, wraps, links
+==============================================================
+
+devto-publishing-kit.md
+  ok    cover present: cover.ae4d639e.jpg
+  ok    cover.ae4d639e.jpg is committed and matches HEAD
+  ok    cover.ae4d639e.jpg hash matches its bytes
+  ok    geometry 1376x578 is dev.to's displayed 2.381:1; nothing is cropped
+  ok    published: false
+  ok    title present
+  ok    description present
+  ok    tags present
+  ok    devto-publishing-kit-hosted.html image URLs resolve to publishing-kit-skill
+  ok    3 medium/img image(s) committed and matching HEAD
+  ok    devto-publishing-kit-hosted.html matches a fresh build of devto-publishing-kit.md
+  WARN  22 hard-wrapped paragraph(s) render with a line break at every wrap; publish-devto.py unwraps, a manual paste does not (first at line 9)
+  ok    no stale counts of the kit's own parts
+  ok    no empty link targets
+
+0 fail, 1 warn
+
+==============================================================
+check-links.py — what the destination actually fetches
+==============================================================
+
+devto-publishing-kit.md  (branch URLs)
+  ok    cover.ae4d639e.jpg: HTTP 200, bytes match disk
+  ok    img/cover.ae4d639e.jpg: HTTP 200, bytes match disk
+  ok    img/devto-publishing-kit-table-1.png: HTTP 200, bytes match disk
+
+article links (gate profile: rendered anchors, browser UA, no cookies)
+  ok    https://github.com/xbill9/publishing-kit: HTTP 200
+  ok    https://github.com/xbill9/publishing-kit/blob/main/skills/publishing/SKILL.md: HTTP 200
+  ok    https://github.com/xbill9/publishing-kit/tree/main/articles/publishing-kit-skill: HTTP 200
+  ok    https://claude.com/claude-code: HTTP 200 -> https://claude.com/product/claude-code
+
+URLs in code blocks or plain text (the gate ignored these; warnings only)
+  WARN  http://make-medium.py: no response (URLError: <urlopen error [Errno -2] Name or service not known>)
+
+filenames in the prose
+  WARN  `SKILL.md` in the prose resolves as a real domain (not seen flagged by a gate; unconfirmed risk)
+  ok    links.txt devto-gde: HTTP 200
+  ok    links.txt devto-aws: HTTP 200
+  ok    links.txt builder: HTTP 200
+  ok    links.txt medium: HTTP 200
+  ok    links.txt linkedin: HTTP 200
+  ok    links.txt repo: HTTP 200
+  ok    links.txt substack: HTTP 200
+  ok    links.txt linkedin-article: HTTP 200
+
+0 fail, 2 warn
+
+==============================================================
+make-linkedin.py — the announcement's links resolve
+==============================================================
+
+devto-publishing-kit.md -> linkedin-devto-publishing-kit.txt
+  ok    6 link(s) resolved
+  ok    no draft URLs; every slug is settled
+  ok    hook fits the fold: 46 chars
+  ok    post is 1995 chars of 3000
+  ok    no markdown left; LinkedIn renders none of it
+  ok    no template scaffolding left
+  ok    no Unicode pseudo-bold
+  ok    cover found: cover.ae4d639e.jpg (linkedin-devto-publishing-kit-cover.jpg not written)
+  ok    checked without writing (linkedin-devto-publishing-kit.txt left alone)
+
+--- above the fold (140 chars) ---
+Streamline Publishing with a Claude Code Skill
+
+A Claude Code skill that turns one markdown file into dev.to, AWS Builder Center, Medium, Su
+
+0 fail, 0 warn
+
+==============================================================
+make-short.py --site bluesky — fits, links resolve
+==============================================================
+
+devto-publishing-kit.md -> bluesky-devto-publishing-kit.txt (Bluesky)
+  ok    links the devto-gde write-up
+  ok    2 link(s) resolved
+  ok    no draft URLs; every slug is settled
+  ok    post counts 169 of 300 (URLs at full length)
+  WARN  the description did not fit, so the post goes out without it
+  ok    no markdown left; Bluesky renders none of it
+  ok    no template scaffolding left
+  ok    no Unicode pseudo-bold
+  ok    checked without writing (bluesky-devto-publishing-kit.txt left alone)
+
+--- bluesky-devto-publishing-kit.txt ---
+Streamline Publishing with a Claude Code Skill
+
+https://dev.to/gde/streamline-publishing-with-a-claude-code-skill-1bdn
+
+GitHub: https://github.com/xbill9/publishing-kit
+
+compose link (opens the composer filled in; posts nothing):
+https://bsky.app/intent/compose?text=Streamline%20Publishing%20with%20a%20Claude%20Code%20Skill%0A%0Ahttps%3A%2F%2Fdev.to%2Fgde%2Fstreamline-publishing-with-a-claude-code-skill-1bdn%0A%0AGitHub%3A%20https%3A%2F%2Fgithub.com%2Fxbill9%2Fpublishing-kit
+
+0 fail, 1 warn
+
+==============================================================
+make-short.py --site x — fits, links resolve
+==============================================================
+
+devto-publishing-kit.md -> x-devto-publishing-kit.txt (X)
+  ok    links the devto-gde write-up
+  ok    2 link(s) resolved
+  ok    no draft URLs; every slug is settled
+  ok    post counts 106 of 280 (URLs as 23)
+  WARN  the description did not fit, so the post goes out without it
+  ok    no markdown left; X renders none of it
+  ok    no template scaffolding left
+  ok    no Unicode pseudo-bold
+  ok    checked without writing (x-devto-publishing-kit.txt left alone)
+
+--- x-devto-publishing-kit.txt ---
+Streamline Publishing with a Claude Code Skill
+
+https://dev.to/gde/streamline-publishing-with-a-claude-code-skill-1bdn
+
+GitHub: https://github.com/xbill9/publishing-kit
+
+compose link (opens the composer filled in; posts nothing):
+https://x.com/intent/post?text=Streamline%20Publishing%20with%20a%20Claude%20Code%20Skill%0A%0Ahttps%3A%2F%2Fdev.to%2Fgde%2Fstreamline-publishing-with-a-claude-code-skill-1bdn%0A%0AGitHub%3A%20https%3A%2F%2Fgithub.com%2Fxbill9%2Fpublishing-kit
+
+0 fail, 1 warn
+
+==============================================================
+SUMMARY
+==============================================================
+  PASS  facts
+  PASS  prose
+  PASS  article
+  PASS  links
+  PASS  linkedin
+  PASS  bluesky
+  PASS  x
+
+all checks passed
+exit status: 0

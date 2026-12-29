@@ -1,0 +1,56 @@
+# make-short.py on the publishing kit's own article, both sites, nothing written
+# captured 2026-12-29T22:52Z on this machine, publishing-kit 9d8bf77 (0.41.0), claude-research-skills d81edad
+# command: make-short.py articles/publishing-kit-skill/devto-publishing-kit.md --site bluesky|x --no-write
+
+$ make-short.py articles/publishing-kit-skill/devto-publishing-kit.md --site bluesky --no-write
+
+devto-publishing-kit.md -> bluesky-devto-publishing-kit.txt (Bluesky)
+  ok    links the devto-gde write-up
+  ok    2 link(s) resolved
+  ok    no draft URLs; every slug is settled
+  ok    post counts 169 of 300 (URLs at full length)
+  WARN  the description did not fit, so the post goes out without it
+  ok    no markdown left; Bluesky renders none of it
+  ok    no template scaffolding left
+  ok    no Unicode pseudo-bold
+  ok    checked without writing (bluesky-devto-publishing-kit.txt left alone)
+
+--- bluesky-devto-publishing-kit.txt ---
+Streamline Publishing with a Claude Code Skill
+
+https://dev.to/gde/streamline-publishing-with-a-claude-code-skill-1bdn
+
+GitHub: https://github.com/xbill9/publishing-kit
+
+compose link (opens the composer filled in; posts nothing):
+https://bsky.app/intent/compose?text=Streamline%20Publishing%20with%20a%20Claude%20Code%20Skill%0A%0Ahttps%3A%2F%2Fdev.to%2Fgde%2Fstreamline-publishing-with-a-claude-code-skill-1bdn%0A%0AGitHub%3A%20https%3A%2F%2Fgithub.com%2Fxbill9%2Fpublishing-kit
+
+0 fail, 1 warn
+exit status: 0
+
+$ make-short.py articles/publishing-kit-skill/devto-publishing-kit.md --site x --no-write
+
+devto-publishing-kit.md -> x-devto-publishing-kit.txt (X)
+  ok    links the devto-gde write-up
+  ok    2 link(s) resolved
+  ok    no draft URLs; every slug is settled
+  ok    post counts 106 of 280 (URLs as 23)
+  WARN  the description did not fit, so the post goes out without it
+  ok    no markdown left; X renders none of it
+  ok    no template scaffolding left
+  ok    no Unicode pseudo-bold
+  ok    checked without writing (x-devto-publishing-kit.txt left alone)
+
+--- x-devto-publishing-kit.txt ---
+Streamline Publishing with a Claude Code Skill
+
+https://dev.to/gde/streamline-publishing-with-a-claude-code-skill-1bdn
+
+GitHub: https://github.com/xbill9/publishing-kit
+
+compose link (opens the composer filled in; posts nothing):
+https://x.com/intent/post?text=Streamline%20Publishing%20with%20a%20Claude%20Code%20Skill%0A%0Ahttps%3A%2F%2Fdev.to%2Fgde%2Fstreamline-publishing-with-a-claude-code-skill-1bdn%0A%0AGitHub%3A%20https%3A%2F%2Fgithub.com%2Fxbill9%2Fpublishing-kit
+
+0 fail, 1 warn
+exit status: 0
+

@@ -1,0 +1,8 @@
+# unit tests
+# captured 2026-12-29T22:52Z on this machine, publishing-kit 9d8bf77 (0.41.0), claude-research-skills d81edad
+# command: python3 -m unittest discover -s tests
+
+----------------------------------------------------------------------
+Ran 98 tests in 14.103s
+
+OK

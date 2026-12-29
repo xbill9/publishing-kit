@@ -1,0 +1,40 @@
+# Published post limits, fetched 2026-12-29T22:52Z
+# env: none
+
+## Bluesky lexicons, github.com/bluesky-social/atproto at 6470e09f69707d9c41b5b5a6db6587262b45b3fb, packages/api/lexicons/app/bsky/
+feed/post.json text: {"type": "string", "maxLength": 3000, "maxGraphemes": 300, "description": "The primary post content. May be an empty string, if there are embeds."}
+embed/images.json images maxLength: 4
+embed/images.json image: {"type": "blob", "description": "The raw image file. May be up to 2 MB, formerly limited to 1 MB.", "accept": ["image/*"], "maxSize": 2000000}
+embed/external.json thumb: {"type": "blob", "accept": ["image/*"], "maxSize": 1000000}
+
+## X, github.com/twitter/twitter-text at 30e2430d90cff3b46393ea54caf511441983c260, config/v3.json (repository last pushed 2024-04-26)
+{
+  "version": 3,
+  "maxWeightedTweetLength": 280,
+  "scale": 100,
+  "defaultWeight": 200,
+  "emojiParsingEnabled": true,
+  "transformedURLLength": 23,
+  "ranges": [
+    {
+      "start": 0,
+      "end": 4351,
+      "weight": 100
+    },
+    {
+      "start": 8192,
+      "end": 8205,
+      "weight": 100
+    },
+    {
+      "start": 8208,
+      "end": 8223,
+      "weight": 100
+    },
+    {
+      "start": 8242,
+      "end": 8247,
+      "weight": 100
+    }
+  ]
+}

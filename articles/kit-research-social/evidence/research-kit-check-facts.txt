@@ -1,0 +1,35 @@
+# check-facts on research-kit's worked example, without and with its audit records
+# captured 2026-12-29T22:52Z on this machine, publishing-kit 9d8bf77 (0.41.0), claude-research-skills d81edad
+# command: check-facts.py paper/devto-publishing-kit.md --evidence paper/evidence [+ audit JSON]
+
+$ check-facts.py paper/devto-publishing-kit.md --evidence paper/evidence
+devto-publishing-kit.md: 7 claim(s) against 13 evidence file(s), 15 dated log row(s)
+
+  LOG   count        0 of 4                       <- CLAIMS.md 2026-08-30, not re-measured
+  ok    dimensions   1376x768                     <- devto-cover-crop.txt
+  ok    ratio        2.381:1                      <- devto-cover-crop.txt
+  LOG   pixels       320px                        <- CLAIMS.md 2026-08-31, not re-measured
+  LOG   count        4 of 4                       <- CLAIMS.md 2026-08-30, not re-measured
+  ok    count        47 of 62                     <- devto-hardwrap.txt
+  ok    pixels       95px                         <- devto-cover-crop.txt
+
+4 traced, 3 cited from the log, 0 untraced
+
+A log citation is a claim about provenance, not a measurement. It says the number was taken on that date and deliberately not re-run, and it is worth exactly as much as the ledger it came from.
+exit status: 0
+
+$ check-facts.py paper/devto-publishing-kit.md --evidence paper/evidence math-sandbox/eq_verified_numbers.json ablation-stat-auditor/stat_audit.json
+devto-publishing-kit.md: 7 claim(s) against 15 evidence file(s), 15 dated log row(s)
+
+  DISPUTED count     0 of 4                       <- NOT CHECKABLE in eq_verified_numbers.json (E3_medium_data_uri_0_of_4)
+  ok    dimensions   1376x768                     <- devto-cover-crop.txt
+  ok    ratio        2.381:1                      <- devto-cover-crop.txt
+  DISPUTED pixels    320px                        <- NOT CHECKABLE in eq_verified_numbers.json (D3_card_width_is_devto)
+  DISPUTED count     4 of 4                       <- NOT CHECKABLE in eq_verified_numbers.json (E3_medium_data_uri_0_of_4)
+  ok    count        47 of 62                     <- devto-hardwrap.txt
+  ok    pixels       95px                         <- devto-cover-crop.txt
+
+4 traced, 0 cited from the log, 0 untraced, 3 disputed
+
+A disputed claim is the paper's number where an audit recomputed a different one, or could not check it. State the recomputed value, or keep the paper's with its caveat and add a row containing the claim under `## DISPUTED` in the ledger.
+exit status: 1

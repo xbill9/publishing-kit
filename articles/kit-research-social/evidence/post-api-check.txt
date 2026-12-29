@@ -1,0 +1,11 @@
+# check-links.py verdicts for real and made-up Bluesky and X posts
+# captured 2026-12-29T22:52Z; page status is the plain fetch, verdict is check-links.verdict() after the public-API lookup
+
+https://bsky.app/profile/did:plc:hoj627nc4fjm2bnpxnpj5uj6/post/3n5rc5uq4yc2o
+  page answered 200; public API answered 200; verdict: ok
+https://bsky.app/profile/did:plc:hoj627nc4fjm2bnpxnpj5uj6/post/3zzzzzzzzzzzz
+  page answered 200; public API answered 400; verdict: HTTP 400 from the site's public API (https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThrea…): no such post
+https://x.com/jack/status/20
+  page answered 200; public API answered 200; verdict: ok
+https://x.com/jack/status/1
+  page answered 200; public API answered 404; verdict: HTTP 404 from the site's public API (https://publish.x.com/oembed?url=https%3A%2F%2Fx.com%2Fjack…): no such post
