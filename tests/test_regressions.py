@@ -858,6 +858,90 @@ class LinkedInRepo(unittest.TestCase):
         self.assertNotIn("someone/thing", post)
 
 
+class ShortPosts(unittest.TestCase):
+    """Bluesky and X posts: counted the way each composer counted, MEASURED 2026-12-29."""
+
+    MEASURED = ("Streamline Publishing with a Claude Code Skill\n\nhttps://builder.aws.com/content/"
+                "3IhAZMOLRPqp4a5USEUtdq6s2d2/streamline-publishing-with-a-claude-code-skill")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = load("make-short")
+
+    def post(self, site, links_txt, desc="D."):
+        d = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        subprocess.run(["git", "init", "-q", str(d)], check=True)
+        art = d / "a.md"
+        art.write_text(f'---\ntitle: "T"\ndescription: "{desc}"\npublished: false\n---\n\nBody.\n')
+        (d / "links.txt").write_text(links_txt)
+        out = d / "post.txt"
+        r = run("make-short", art, "--site", site, "--no-fetch", "--out", out)
+        return r, (out.read_text() if out.exists() else "")
+
+    def test_x_counts_the_measured_post_as_72(self):
+        self.assertEqual(self.m.x_length(self.MEASURED), 72)
+
+    def test_control_x_counts_a_url_as_23_whatever_its_length(self):
+        short = self.MEASURED.replace("/content/3IhAZMOLRPqp4a5USEUtdq6s2d2/streamline-publishing-with-a-claude-code-skill", "")
+        self.assertEqual(self.m.x_length(short), 72)
+
+    def test_x_weighs_cjk_double(self):
+        self.assertEqual(self.m.x_length("日本"), 4)
+        self.assertEqual(self.m.x_length("ab"), 2)
+
+    def test_bluesky_counts_the_measured_post_at_full_length(self):
+        self.assertEqual(self.m.graphemes(self.MEASURED), 154)
+
+    def test_control_bluesky_flag_and_accent_are_one_each(self):
+        self.assertEqual(self.m.graphemes("\U0001F1E8\U0001F1E6"), 1)
+        self.assertEqual(self.m.graphemes("e\u0301"), 1)
+
+    def test_long_description_is_dropped_to_fit(self):
+        r, post = self.post("x", "devto = https://dev.to/x/y\nrepo = SKIP\n", desc="w " * 200)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("description did not fit", r.stdout)
+        self.assertEqual(post, "T\n\nhttps://dev.to/x/y\n")
+
+    def test_control_short_description_stays(self):
+        r, post = self.post("bluesky", "devto = https://dev.to/x/y\nrepo = SKIP\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(post, "T\n\nD.\n\nhttps://dev.to/x/y\n")
+
+    def test_post_urls_in_links_txt_are_not_destinations(self):
+        r, post = self.post("x", "devto = https://dev.to/x/y\nrepo = SKIP\n"
+                                 "bluesky = https://bsky.app/profile/a/post/b\nx = https://x.com/a/status/1\n")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("bsky.app", post)
+        self.assertNotIn("x.com/a", post)
+
+    def test_linkedin_does_not_drop_or_reject_the_short_post_keys(self):
+        d = pathlib.Path(self.enterContext(tempfile.TemporaryDirectory()))
+        subprocess.run(["git", "init", "-q", str(d)], check=True)
+        art = d / "a.md"
+        art.write_text('---\ntitle: "T"\ndescription: "D."\npublished: false\n---\n\nBody.\n')
+        (d / "links.txt").write_text("devto = https://dev.to/x/y\nrepo = SKIP\n"
+                                     "bluesky = https://bsky.app/profile/a/post/b\n")
+        r = run("make-linkedin", art, "--no-cover", "--no-fetch", "--out", d / "li.txt")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("not in the render order", r.stdout)
+
+    def test_no_write_up_to_link_fails(self):
+        r, _ = self.post("x", "repo = https://github.com/a/b\n")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no write-up to link", r.stdout)
+
+    def test_post_api_answer_is_the_verdict(self):
+        gone = (404, "https://publish.x.com/oembed?url=x", [])
+        self.assertIn("no such post", links.verdict("https://x.com/a/status/1", gone)[0])
+        self.assertIsNone(links.verdict("https://x.com/a/status/20", (200, "https://publish.x.com/oembed?url=y", [])))
+
+    def test_control_only_post_urls_go_to_an_api(self):
+        self.assertIsNotNone(links.BSKY_POST.match("https://bsky.app/profile/a.bsky.social/post/3abc"))
+        self.assertIsNotNone(links.X_POST.match("https://twitter.com/a/status/20"))
+        self.assertIsNone(links.X_POST.match("https://x.com/XDevelopers"))
+        self.assertIsNone(links.BSKY_POST.match("https://bsky.app/profile/a.bsky.social"))
+
+
 class VersionMix(unittest.TestCase):
     """2026-12-09: an article measured on google-genai 3.7.0 for eight steps and
     3.8.0 for a ninth traced every number and passed. Each case keeps its control."""

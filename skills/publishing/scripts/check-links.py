@@ -163,6 +163,18 @@ FILENAME = re.compile(rf"(?<![\w.@-])([A-Za-z0-9][\w-]*(?:\.[\w-]+)*\.(?:{FILE_E
 
 
 NOT_FOUND_LANDING = re.compile(r"[?&]trk=article_not_found\b")
+# MEASURED 2026-12-29: bsky.app and x.com are single-page apps that answer 200 to
+# a browser UA for any path, a post that does not exist included (x.com/jack/status/1,
+# and rkey 3zzzzzzzzzzzz under a real Bluesky account's DID). Each has a public
+# endpoint that tells them apart, tested both ways the same day:
+# Bluesky's getPostThread answered 200 for a real post and 400 for rkey
+# 3zzzzzzzzzzzz; X's oEmbed answered 200 for jack/status/20 and 404 for
+# jack/status/1. A handle in a Bluesky URL is resolved to its DID first, and a
+# handle that does not resolve fails the same way.
+BSKY_POST = re.compile(r"^https://bsky\.app/profile/([^/?#]+)/post/([^/?#]+)/?$")
+X_POST = re.compile(r"^https://(?:www\.)?(?:x|twitter)\.com/\w+/status/\d+/?$")
+POST_API = re.compile(r"^https://(public\.api\.bsky\.app|publish\.x\.com)/")
+BSKY_XRPC = "https://public.api.bsky.app/xrpc/"
 
 
 class _Chain(urllib.request.HTTPRedirectHandler):
@@ -181,6 +193,9 @@ def fetch_chain(url, timeout):
     cookies, ai.google.dev returns 200 and the check would pass the two links the
     gate actually flagged.
     """
+    api = post_api(url, timeout)
+    if api:
+        return api[0], api[1], []
     chain = _Chain()
     opener = urllib.request.build_opener(chain)
     req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA,
@@ -193,6 +208,45 @@ def fetch_chain(url, timeout):
         return e.code, e.geturl() or url, chain.hops
     except Exception as e:
         return 0, f"{type(e).__name__}: {e}", chain.hops
+
+
+def _api_get(url, timeout):
+    """(status, parsed JSON or None) for a public JSON endpoint; status 0 on no answer."""
+    import json
+    req = urllib.request.Request(url, headers={"User-Agent": BROWSER_UA,
+                                               "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read() or b"null")
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except Exception:
+        return 0, None
+
+
+def post_api(url, timeout):
+    """(status, api_url) from the site's own API for a Bluesky or X post URL, else None.
+
+    The page answers 200 for any post id (see BSKY_POST above), so its status
+    says nothing; the API's does.
+    """
+    from urllib.parse import quote
+    m = BSKY_POST.match(url)
+    if m:
+        actor, rkey = m.groups()
+        if not actor.startswith("did:"):
+            api = BSKY_XRPC + "com.atproto.identity.resolveHandle?handle=" + quote(actor)
+            st, body = _api_get(api, timeout)
+            if st != 200 or not isinstance(body, dict) or "did" not in body:
+                return st or 0, api
+            actor = body["did"]
+        api = (BSKY_XRPC + "app.bsky.feed.getPostThread?depth=0&uri="
+               + quote(f"at://{actor}/app.bsky.feed.post/{rkey}", safe=""))
+        return _api_get(api, timeout)[0], api
+    if X_POST.match(url):
+        api = "https://publish.x.com/oembed?url=" + quote(url, safe="")
+        return _api_get(api, timeout)[0], api
+    return None
 
 
 def resolves(name):
@@ -222,6 +276,9 @@ def verdict(url, res):
     if NOT_FOUND_LANDING.search(final) and not NOT_FOUND_LANDING.search(url):
         return (f"HTTP {st}, but it landed on LinkedIn's article-not-found page "
                 f"({short(final, 60)})", False)
+    if st >= 400 and POST_API.match(final) and not POST_API.match(url):
+        return (f"HTTP {st} from the site's public API ({short(final, 60)}): "
+                f"no such post", False)
     if st >= 400:
         return (f"HTTP {st} to a browser UA", st == 403 and bool(BOT_WALLED.match(url)))
     return None

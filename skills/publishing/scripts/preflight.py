@@ -16,6 +16,8 @@ happened to run came back green.
   check-links.py    --live only: fetch every URL and compare bytes to disk, and
                     every rendered link the way Builder Center's gate checks it
   make-linkedin.py  the announcement's links resolve
+  make-short.py     the Bluesky / X post fits and its links resolve, for each
+                    site whose <site>-<stem>.txt sits beside the article
 
 --live needs the network and is the only check that sees what a reader sees.
 Everything else reasons about local state, and local state has been wrong.
@@ -102,6 +104,13 @@ def main():
         results["linkedin"] = run("make-linkedin.py — the announcement's links resolve",
                                   [str(HERE / "make-linkedin.py"), art, "--no-write"]
                                   + ([] if a.live else ["--no-fetch"]))
+        # The short posts are checked once one has been made: the file beside the
+        # article is the sign that the article goes to that site.
+        for site in ("bluesky", "x"):
+            if (art_path.parent / f"{site}-{art_path.stem}.txt").exists():
+                results[site] = run(f"make-short.py --site {site} — fits, links resolve",
+                                    [str(HERE / "make-short.py"), art, "--site", site,
+                                     "--no-write"] + ([] if a.live else ["--no-fetch"]))
 
     print(f"\n{'=' * 62}\nSUMMARY\n{'=' * 62}")
     for k, v in results.items():

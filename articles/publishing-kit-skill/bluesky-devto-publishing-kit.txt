@@ -1,0 +1,5 @@
+Streamline Publishing with a Claude Code Skill
+
+https://dev.to/gde/streamline-publishing-with-a-claude-code-skill-1bdn
+
+GitHub: https://github.com/xbill9/publishing-kit

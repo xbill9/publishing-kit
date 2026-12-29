@@ -98,6 +98,7 @@ which numbers you are asserting from memory.
 
 | `publish-devto.py` | Create, update, list and route dev.to articles over the REST API. Runs the pre-flight first and refuses on a FAIL. Key from `$DEV_TO_API_KEY` or `~/.devto.key`, never argv. |
 | `bodytext.py` | Paragraph unwrapping, in one place. dev.to and Builder Center both render a hard-wrapped source with a break at every wrap. |
+| `make-short.py` | Bluesky or X post (`--site bluesky\|x`): hook, description when it fits, one write-up link and the repo, counted the way each composer counts (300 graphemes; 280 weighted, URLs as 23). Prints a compose link that opens the composer filled in. Does not post. |
 | `make-slack.py` | **Optional.** AWS Community Builders Slack announcement, in the author's own channel format. Fails on a PENDING or draft link, and on sending the GDE dev.to copy to an AWS channel. Does not post. |
 | `make-gchat.py` | **Optional.** GDE Americas (Google Chat) announcement, the same shape as the Slack one. Leads with the `dev.to/gde` copy and fails on sending the aws-builders one to the Google community. Does not post. |
 | `make-advocu.py` | **Optional, GDE only.** Prepares an Advocu activity sheet from a published article. `--draft` creates the draft through Advocu's Personal API (token in `$ADVOCU_API_KEY` or `~/.advocu.key`); the cover image and Submit stay in the browser. Refuses a placeholder or draft URL. Reads the publication date from dev.to, and writes reach as a labelled standing estimate rather than a counter reading that would cover one destination of five. |

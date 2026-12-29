@@ -1,6 +1,6 @@
 ---
 name: publishing
-description: Trigger when writing up or publishing a technical article to AWS Builder Center, dev.to, Medium, Substack, or LinkedIn — including "write this up", "make an article", "builder center", "dev.to post", "medium version", "substack post", "linkedin post", "linkedin article", "announce the article", "cover image", or turning a benchmark or deployment into a paper. Also covers the optional announcements and records afterwards: "slack post", "google chat post", "advocu activity", "google cloud ambassador article", "discuss.google.dev". Covers the five destination formats and their incompatibilities, the table/code-to-image generator, mandatory cover images, the LinkedIn draft whose links must resolve, and a pre-flight check that fails the build.
+description: Trigger when writing up or publishing a technical article to AWS Builder Center, dev.to, Medium, Substack, or LinkedIn — including "write this up", "make an article", "builder center", "dev.to post", "medium version", "substack post", "linkedin post", "linkedin article", "bluesky post", "x post", "tweet", "announce the article", "cover image", or turning a benchmark or deployment into a paper. Also covers the optional announcements and records afterwards: "slack post", "google chat post", "advocu activity", "google cloud ambassador article", "discuss.google.dev". Covers the five destination formats and their incompatibilities, the table/code-to-image generator, mandatory cover images, the LinkedIn draft whose links must resolve, and a pre-flight check that fails the build.
 metadata:
   short-description: Publish technical articles without silent format failures
 ---
@@ -83,6 +83,7 @@ draft.
 | **AWS Builder Center** | **Browser automation.** One JS-bridge paste into the `contenteditable` — chunking is not needed. A WAF drops saves whose body matches an attack signature; see `references/browser-publishing.md`. No publishing API exists. | autosaved draft |
 | **LinkedIn** (post) | API exists, but `PUBLISHED` is the only state accepted on creation, so posting through it *is* publishing. | composer only |
 | **LinkedIn** (article) | **Browser automation.** Paste Medium's `-hosted.html`, adapted by `lia.stash()` on `127.0.0.1` before the tab reaches LinkedIn. Read back after a reload. | saved draft |
+| **Bluesky**, **X** (short post) | `make-short.py` writes the post and prints the site's compose link, which opens the composer filled in. Pressing Post publishes. | composer only |
 
 So the browser work is not laziness about reading API docs — for Medium, Substack
 and Builder Center **there is no API to read.** Everything in
@@ -864,6 +865,51 @@ the same arrangement `references/house-style.md` has with the articles.
 
 Which figures here are first-party and which are third-party consensus, plus the
 mention-matching rules, are in `references/linkedin.md`.
+
+## Bluesky and X — short posts, counted the way each composer counts
+
+The same announcement as the LinkedIn post, cut to fit: the hook, the
+description when it fits, one write-up's link and the GitHub repo. Shape is
+`templates/short-post.txt`; the link and plain-text checks are the LinkedIn
+post's own, called from `make-linkedin.py`.
+
+```
+python3 scripts/make-short.py devto-<slug>.md --site bluesky
+python3 scripts/make-short.py devto-<slug>.md --site x
+```
+
+Writes `bluesky-<slug>.txt` / `x-<slug>.txt` and prints a compose link. The link
+is the draft: MEASURED 2026-12-29, signed in on both, `bsky.app/intent/compose?text=`
+and `x.com/intent/post?text=` each opened the composer holding the text, with
+nothing posted. `--link KEY` picks the write-up (default: the first of `devto`,
+`devto-gde`, `devto-aws`, `builder`, `medium`, `substack`).
+
+- **Bluesky counts 300 graphemes, and its composer shortens links.** The 300 and
+  a 3,000-byte cap are the post schema's (`app.bsky.feed.post`, atproto
+  `6470e09`). MEASURED 2026-12-29: a 154-grapheme post holding a 106-character
+  URL left 221, so the URL counted 31. The shortening rule was seen on one URL,
+  so the script counts every URL at full length: a pass here is a pass there.
+- **X counts 280 weighted characters, every URL as 23.** From twitter-text's
+  config v3 (last pushed 2024-04-26), confirmed in the composer, MEASURED
+  2026-12-29: a 46-character title, two newlines and a 106-character URL filled
+  the counter to 72 of 280. That is 23 for the URL plus one space the composer
+  appended after it, which the script counts. Outside the Latin ranges a
+  character weighs 2.
+- **The description is dropped before the post fails.** It is the one part that
+  can go; the run warns when it does, and fails only if the hook and links alone
+  are over.
+- **No image is attached.** Bluesky built a link card with the page's image from
+  the link (MEASURED 2026-12-29), which carries the cover. X showed no card in
+  the composer; what a posted tweet shows is not measured.
+- **Record the post's URL as `bluesky =` / `x =` in links.txt.** Both pages
+  answer 200 for any post id, a made-up one included (MEASURED 2026-12-29), so
+  `check-links.py` asks each site's public API instead: Bluesky's
+  `getPostThread` (200 for a real post, 400 for a made-up rkey) and X's oEmbed
+  (200 for `jack/status/20`, 404 for `jack/status/1`). Neither key is rendered
+  into any post.
+
+`preflight.py` checks a site's post once `<site>-<slug>.txt` exists beside the
+article.
 
 ## LinkedIn article — Medium's hosted HTML, adapted before the tab gets there
 

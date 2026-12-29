@@ -279,6 +279,72 @@ def has_pseudo_bold(s):
     return [c for c in s if 0x1D400 <= ord(c) <= 0x1D7FF]
 
 
+def check_links(links, no_fetch):
+    """Every link filled in, https, settled and (unless no_fetch) answering.
+
+    make-short.py runs the same checks on the Bluesky and X posts by calling this.
+    """
+    pending = [k for k, v in links.items() if not v or v.upper() == "PENDING"]
+    if pending:
+        fail(f"{len(pending)} link(s) still PENDING: {', '.join(sorted(pending))}")
+    elif no_fetch:
+        ok(f"{len(links)} link(s) filled in; not fetched (--no-fetch)")
+    else:
+        dead = []
+        for k, v in links.items():
+            if not v.startswith("https://"):
+                continue
+            verdict = cl.verdict(v, cl.fetch_chain(v, 20))
+            if verdict is None:
+                continue
+            if verdict[1]:
+                warn(f"{k}: {verdict[0]} (dev.to/Medium bot wall, not a broken link)")
+            else:
+                dead.append(k)
+                fail(f"{k}: {verdict[0]} -- {v}")
+        if not dead:
+            ok(f"{len(links)} link(s) resolved")
+    for k, v in links.items():
+        if v and v.upper() != "PENDING" and not v.startswith("https://"):
+            fail(f"{k} is not an https URL: {v}")
+
+    # A dev.to draft URL carries a -temp-slug-<n> suffix that is replaced when the
+    # article is published. Announcing one is announcing a link that will 404.
+    temp = [k for k, v in links.items() if "temp-slug" in (v or "")]
+    if temp:
+        fail(f"{len(temp)} link(s) are unpublished draft URLs whose slug changes on "
+             f"publish: {', '.join(sorted(temp))}")
+    else:
+        ok("no draft URLs; every slug is settled")
+
+
+def check_plain(post, site):
+    """No markdown, no template scaffolding, no pseudo-bold: SITE renders the text as typed."""
+    leftovers = [m for m in ("**", "](", "`", "##") if m in post]
+    if leftovers:
+        fail(f"markdown left in the post, which {site} renders literally: {leftovers}")
+    else:
+        ok(f"no markdown left; {site} renders none of it")
+
+    # an unclosed or misspelled block marker otherwise ships as visible scaffolding
+    if "[[" in post or "]]" in post:
+        fail("template block markers left in the post; check [[key]] ... [[/key]] pairing")
+    else:
+        ok("no template scaffolding left")
+
+    pb = has_pseudo_bold(post)
+    if pb:
+        fail(f"{len(pb)} Unicode pseudo-bold character(s); screen readers cannot read them")
+    else:
+        ok("no Unicode pseudo-bold")
+
+
+# Keys in links.txt that record where an announcement itself went. Each one is a
+# post's own URL, read by make-slack.py and make-gchat.py and fetched by
+# check-links.py, and none is a destination any post links to.
+SELF_KEYS = ("linkedin", "linkedin-article", "bluesky", "x")
+
+
 def find_cover(article, fm, explicit):
     """The article's own cover, as a local file. None when there is none to use."""
     if explicit:
@@ -356,16 +422,23 @@ def build(article, links, hook_override, template, section="Summary"):
         "links": "\n".join(f"{label(k, links[k])}: {links[k]}" for k in ordered),
     }
 
-    # [[key]] ... [[/key]] survives only if that value is non-empty. Without this a
-    # missing Summary leaves the lead-in line stranded above the links, and the
-    # script cannot special-case the wording -- the template owns the wording.
+    return hook, render(template, values)
+
+
+def render(template, values):
+    """Fill a post template. make-short.py renders its posts with this too.
+
+    [[key]] ... [[/key]] survives only if that value is non-empty. Without this a
+    missing Summary leaves the lead-in line stranded above the links, and the
+    script cannot special-case the wording -- the template owns the wording.
+    """
     def block(m):
         return m.group(2) if values.get(m.group(1), "").strip() else ""
 
     post = re.sub(r"\[\[(\w+)\]\](.*?)\[\[/\1\]\]\n?", block, template, flags=re.S)
     post = post.format(**values)
     post = re.sub(r"\n{3,}", "\n\n", post)
-    return hook, post.strip() + "\n"
+    return post.strip() + "\n"
 
 
 def main():
@@ -418,10 +491,12 @@ def main():
     # "linkedin" is this post's own URL, which make-slack.py and make-gchat.py read
     # out of the same links.txt. A post cannot link to itself and the URL does not
     # exist until it is posted, so the key is neither rendered nor required here.
-    links.pop("linkedin", None)
     # "linkedin-article" is the long-form copy on linkedin.com/pulse, recorded so
     # check-links.py fetches it. The post is on the same site, so it is not rendered.
-    links.pop("linkedin-article", None)
+    # "bluesky" and "x" are the short posts' own URLs (make-short.py), recorded the
+    # same way.
+    for k in SELF_KEYS:
+        links.pop(k, None)
     out = pathlib.Path(a.out) if a.out else src.parent / f"linkedin-{src.stem}.txt"
 
     print(f"\n{src.name} -> {out.name}")
@@ -443,38 +518,7 @@ def main():
              f"only. Try --bullets-from with a heading this article actually has.")
 
     # 1  LINKS RESOLVE -------------------------------------------------------
-    pending = [k for k, v in links.items() if not v or v.upper() == "PENDING"]
-    if pending:
-        fail(f"{len(pending)} link(s) still PENDING: {', '.join(sorted(pending))}")
-    elif a.no_fetch:
-        ok(f"{len(links)} link(s) filled in; not fetched (--no-fetch)")
-    else:
-        dead = []
-        for k, v in links.items():
-            if not v.startswith("https://"):
-                continue
-            verdict = cl.verdict(v, cl.fetch_chain(v, 20))
-            if verdict is None:
-                continue
-            if verdict[1]:
-                warn(f"{k}: {verdict[0]} (dev.to/Medium bot wall, not a broken link)")
-            else:
-                dead.append(k)
-                fail(f"{k}: {verdict[0]} -- {v}")
-        if not dead:
-            ok(f"{len(links)} link(s) resolved")
-    for k, v in links.items():
-        if v and v.upper() != "PENDING" and not v.startswith("https://"):
-            fail(f"{k} is not an https URL: {v}")
-
-    # A dev.to draft URL carries a -temp-slug-<n> suffix that is replaced when the
-    # article is published. Announcing one is announcing a link that will 404.
-    temp = [k for k, v in links.items() if "temp-slug" in (v or "")]
-    if temp:
-        fail(f"{len(temp)} link(s) are unpublished draft URLs whose slug changes on "
-             f"publish: {', '.join(sorted(temp))}")
-    else:
-        ok("no draft URLs; every slug is settled")
+    check_links(links, a.no_fetch)
 
     # 2  THE FOLD ------------------------------------------------------------
     if len(hook) > FOLD_DESKTOP:
@@ -490,25 +534,8 @@ def main():
     else:
         ok(f"post is {len(post)} chars of {MAX_CHARS}")
 
-    # 4  NO MARKUP SURVIVES --------------------------------------------------
-    leftovers = [m for m in ("**", "](", "`", "##") if m in post]
-    if leftovers:
-        fail(f"markdown left in the post, which LinkedIn renders literally: {leftovers}")
-    else:
-        ok("no markdown left; LinkedIn renders none of it")
-
-    # an unclosed or misspelled block marker otherwise ships as visible scaffolding
-    if "[[" in post or "]]" in post:
-        fail("template block markers left in the post; check [[key]] ... [[/key]] pairing")
-    else:
-        ok("no template scaffolding left")
-
-    # 5  ACCESSIBILITY -------------------------------------------------------
-    pb = has_pseudo_bold(post)
-    if pb:
-        fail(f"{len(pb)} Unicode pseudo-bold character(s); screen readers cannot read them")
-    else:
-        ok("no Unicode pseudo-bold")
+    # 4  NO MARKUP SURVIVES, 5  ACCESSIBILITY ---------------------------------
+    check_plain(post, "LinkedIn")
 
     # 6  THE COVER -----------------------------------------------------------
     cover_out = out.with_name(f"{out.stem}-cover.jpg")
