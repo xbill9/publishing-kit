@@ -1,0 +1,156 @@
+$ gh repo create xbill9/claudesync-demo --private --template xbill9/claudesync --clone
+https://github.com/xbill9/claudesync-demo
+Cloning into 'claudesync-demo'...
+[rc=0]
+$ ./claudesync sync
+== adopt local memories and skills
+  backed up /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/projects/-home-me-shop/memory -> /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/backups/claudesync-20261229-175324
+  adopted /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/projects/-home-me-shop/memory
+  backed up /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills/release-notes -> /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/backups/claudesync-20261229-175324
+  adopted /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills/release-notes
+== local edits
+  saved CLAUDE.md (new to the repo)
+  saved settings.json (new to the repo)
+== git
+  at 9afa49f sync from pika 20261229-175324
+== update ~/.claude
+  linked skills/claudesync
+== pollen
+  + pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+  1 skill in /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills: 1 added
+== keys
+  all key files present
+[rc=0]
+$ ./claudesync status
+== repo
+## main...origin/main
+  9afa49f 2026-12-29 sync from pika 20261229-175324
+== files
+  CLAUDE.md same
+  settings.json same
+  statusline-command.sh none
+== links
+  memory: 1 linked, 0 local only
+  skills: 2 linked, 1 from pollen
+== keys
+  all key files present
+[rc=0]
+$ git ls-files
+.claude/CLAUDE.md
+.gitignore
+CLAUDE.md
+LICENSE
+Makefile
+README.md
+claudesync
+keys.list
+memory/-home-me-shop/MEMORY.md
+memory/-home-me-shop/deploy-day.md
+pollen.yaml
+settings.json
+skills/claudesync/SKILL.md
+skills/release-notes/SKILL.md
+[rc=0]
+$ gh repo clone xbill9/claudesync-demo
+Cloning into 'claudesync-demo'...
+[rc=0]
+$ ./claudesync sync
+== adopt local memories and skills
+  backed up /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/projects/-home-me-shop/memory -> /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328
+  merged 1 index line(s) from /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/projects/-home-me-shop/memory/./MEMORY.md
+  adopted /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/projects/-home-me-shop/memory
+== local edits
+  backed up /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/CLAUDE.md -> /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328
+  backed up /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/settings.json -> /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328
+  settings: kept repo value of model
+  merged settings.json
+== git
+  at d6f61d2 sync from pika 20261229-175328
+== update ~/.claude
+  wrote CLAUDE.md
+  wrote settings.json
+  linked skills/claudesync
+  linked skills/release-notes
+== pollen
+  + pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+  1 skill in /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/skills: 1 added
+== keys
+  all key files present
+[rc=0]
+$ ./claudesync status
+== repo
+## main...origin/main
+  d6f61d2 2026-12-29 sync from pika 20261229-175328
+== files
+  CLAUDE.md same
+  settings.json same
+  statusline-command.sh none
+== links
+  memory: 1 linked, 0 local only
+  skills: 2 linked, 1 from pollen
+== keys
+  all key files present
+[rc=0]
+$ cat settings.json
+{
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(npm test:*)"
+    ]
+  }
+}
+[rc=0]
+$ cat memory/-home-me-shop/MEMORY.md
+- [Deploy day](deploy-day.md) — Tuesdays
+- [Test database](test-db.md) — start it first
+[rc=0]
+$ cat /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/CLAUDE.md
+# My global instructions
+- Run the tests before saying a change works.
+[rc=0]
+$ find /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups -type f
+/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/settings.json
+/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/CLAUDE.md
+/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/projects/-home-me-shop/memory/MEMORY.md
+/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/backups/claudesync-20261229-175328/tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/projects/-home-me-shop/memory/test-db.md
+[rc=0]
+$ ls -la /tmp/claude-1000/s/090024736598/scratchpad/demo/b/.claude/skills
+total 4
+drwxrwxr-x 3 xbill xbill 120 Dec 29 17:53 .
+drwxrwxr-x 6 xbill xbill 160 Dec 29 17:53 ..
+lrwxrwxrwx 1 xbill xbill  83 Dec 29 17:53 claudesync -> /tmp/claude-1000/s/090024736598/scratchpad/demo/b/claudesync-demo/skills/claudesync
+drwxrwxr-x 3 xbill xbill  80 Dec 29 17:53 pollen
+-rw------- 1 xbill xbill 478 Dec 29 17:53 .pollen.json
+lrwxrwxrwx 1 xbill xbill  86 Dec 29 17:53 release-notes -> /tmp/claude-1000/s/090024736598/scratchpad/demo/b/claudesync-demo/skills/release-notes
+[rc=0]
+$ ./claudesync sync
+== adopt local memories and skills
+== local edits
+== git
+  at d6f61d2 sync from pika 20261229-175328
+== update ~/.claude
+  wrote settings.json
+== pollen
+  = pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+  1 skill in /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills: 1 unchanged
+== keys
+  all key files present
+[rc=0]
+$ cat /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/settings.json
+{
+  "model": "opus",
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(npm test:*)"
+    ]
+  }
+}
+[rc=0]
+$ ls /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/projects/-home-me-shop/memory/
+deploy-day.md
+MEMORY.md
+test-db.md
+[rc=0]

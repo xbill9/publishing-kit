@@ -1,0 +1,50 @@
+### remove the pin
+$ ./claudesync sync
+== adopt local memories and skills
+== local edits
+== git
+  at c1d6539 sync from pika 20261229-175627
+== update ~/.claude
+== pollen
+  = pollen                         https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+  - ocr-document-processing-skill
+  1 skill in /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills: 1 unchanged, 1 removed
+== keys
+  all key files present
+[rc=0]
+$ ls /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills
+claudesync
+pollen
+[rc=0]
+### own skill named like a pollen skill
+$ ./claudesync sync
+== adopt local memories and skills
+== local edits
+== git
+  at 8122b27 sync from pika 20261229-175630
+== update ~/.claude
+  skills/pollen: pollen installs a skill of this name; rename one of them
+== pollen
+  = pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+  1 skill in /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills: 1 unchanged
+== keys
+  all key files present
+[rc=0]
+### unknown pollen state layout
+8122b27
+$ ./claudesync sync
+claudesync: unknown pollen state layout in /tmp/claude-1000/s/090024736598/scratchpad/demo/a/.claude/skills/.pollen.json (version 9)
+[rc=1]
+8122b27
+### no targets
+$ pollen update --config pollen.yaml
++ pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+1 skill in .claude/skills: 1 added
+
++ pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+1 skill in .agents/skills: 1 added
+[rc=0]
+$ find . -name SKILL.md
+./.agents/skills/pollen/SKILL.md
+./.claude/skills/pollen/SKILL.md
+[rc=0]

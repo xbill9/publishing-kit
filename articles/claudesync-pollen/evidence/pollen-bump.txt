@@ -1,0 +1,23 @@
+$ pollen outdated -c pollen.yaml
+https://github.com/groupbees/pollen  b4c59948 (v0.8.0)  -> v0.9.0
+[rc=0]
+$ pollen autoupdate --freeze -c pollen.yaml
+https://github.com/groupbees/pollen  b4c59948e06dfb51cb908ffbb894bd754a324c98 -> 54c956e9325043cf78b5021e5e629a3442b56704  # v0.9.0
+pollen.yaml: 1 source(s) updated
+[rc=0]
+$ cat pollen.yaml
+targets:
+  - /tmp/claude-1000/s/090024736598/scratchpad/demo/old/skills
+repos:
+  - repo: https://github.com/groupbees/pollen
+    revision: 54c956e9325043cf78b5021e5e629a3442b56704  # v0.9.0
+    paths:
+      - path: skills
+[rc=0]
+$ pollen update --config pollen.yaml
++ pollen  https://github.com/groupbees/pollen@54c956e9325043cf78b5021e5e629a3442b56704 skills/pollen
+1 skill in /tmp/claude-1000/s/090024736598/scratchpad/demo/old/skills: 1 added
+[rc=0]
+$ pollen validate --pinned --config-only -c branch.yaml
+Error: branch.yaml: 1 source(s) not pinned: https://github.com/groupbees/pollen@main. Pin each git `revision` to a full commit SHA, keeping the tag in a comment (`revision: <sha>  # v1.2.3`), and list each skill of a `well-known` source with its `digest`; `pollen autoupdate --freeze` writes both
+[rc=1]

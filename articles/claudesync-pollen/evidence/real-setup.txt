@@ -1,0 +1,7 @@
+captured 2026-12-29 on the author's machine, private config repo
+pollen 0.9.0
+2.1.358 (Claude Code)
+git version 2.55.0
+  skills: 17 linked, 28 from pollen
+28 skills from pollen, 1095 files
+Edit tool on a symlink: "Refusing to write .../link.md: it is a symbolic link. Write to the link's target path instead: .../real.md."
